@@ -4,7 +4,7 @@ const app = require("./app");
 test("GET /api/health returns ok", async () => {
   const res = await request(app).get("/api/health");
   expect(res.statusCode).toBe(200);
-  expect(res.body).toEqual({ status: "broken-on-purpose" });
+  expect(res.body).toEqual({ status: "ok" });
 });
 
 test("POST /api/todos creates a todo and GET /api/todos lists it", async () => {

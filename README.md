@@ -3,6 +3,12 @@
 **Name:** Fahd_khat (fedo-cmyk)  
 **GitHub:** https://github.com/fedo-cmyk/CSE343-Lab10
 
+**Live URLs (Railway, project `CSE343-Lab10`):**
+
+- Backend: https://backend-production-56051c85.up.railway.app (health check: `/api/health`)
+- Frontend: https://frontend-production-16d68b28.up.railway.app
+- MongoDB: Railway database service on the same project (volume `mongodb-volume`)
+
 Dockerizing an Express + MongoDB backend, running it with Docker Compose, deploying it on Railway (PaaS), and wiring up GitHub Actions CI so a deployment only happens when the tests pass.
 
 ## App structure
@@ -84,6 +90,8 @@ Useful commands: `docker compose ps`, `docker compose logs -f backend`, `docker 
 5. Backend service → **Settings → Networking → Generate Domain** to get a public `*.up.railway.app` URL.
 6. Check the deployment with `GET /api/health` on the public URL, and read the Deploy Logs if anything fails.
 
+This project (`CSE343-Lab10`) was deployed the same way via the Railway CLI (`railway up`) and then connected to this GitHub repo's `main` branch, so pushes autodeploy. One hiccup: the first generated domain pointed at port 5000 while Railway injected `PORT=8080`, which gave the classic "Application failed to respond" 502 — setting the `PORT=5000` variable on the backend service fixed it, and the public `/api/health` now returns `{"status":"ok"}` with todos persisted in the Railway MongoDB.
+
 ## Task 5 — Tests + GitHub Actions CI, Wait for CI
 
 ```bash
@@ -95,7 +103,7 @@ The server is split into `app.js` (builds and exports the Express app) and `serv
 
 `.github/workflows/ci.yml` runs on every push and pull request to `main`: checkout → setup Node 22 (npm cache) → `npm ci` → `npm test` → `docker build -t first-time .` as a build check. Watch the runs in the repo's **Actions** tab — green means every step passed.
 
-To deploy only when CI passes: backend service → **Settings → Wait for CI**. Railway then holds each deployment until the GitHub Actions workflows on that commit finish. The workflow must run on push to the same branch (`on: push: branches: [main]`), otherwise the option does not appear.
+To deploy only when CI passes: backend service → **Settings → Source → Wait for CI**. Railway then holds each deployment until the GitHub Actions workflows on that commit finish. The workflow must run on push to the same branch (`on: push: branches: [main]`), otherwise the option does not appear. Note: the **Wait for CI** flag only appears after the updated Railway GitHub App permissions are accepted on the GitHub account (Settings → Applications → Installed GitHub Apps → Railway App) — GitHub asks for an email verification code the first time, then the flag shows up in the backend's Settings.
 
 ## Task 6 — Break the test on purpose
 
